@@ -32,7 +32,8 @@ export function DreamboxPortal({ view }: { view: View }) {
   const [menuOpen,setMenuOpen] = useState(false);
   const [search,setSearch] = useState("");
   const [genre,setGenre] = useState("All");
-  const [saved,setSaved] = useState<string[]>([]);\n  const [savedReady,setSavedReady] = useState(false);
+  const [saved,setSaved] = useState<string[]>([]);
+  const [savedReady,setSavedReady] = useState(false);
   const [active,setActive] = useState<Title|null>(null);
   const [toast,setToast] = useState("");
   const [profileName,setProfileName] = useState("My Profile");
