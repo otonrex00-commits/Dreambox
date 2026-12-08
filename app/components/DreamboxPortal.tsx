@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import {
   Search, Play, Plus, ChevronRight, Sparkles, Compass, Bookmark, Download,
@@ -32,7 +32,7 @@ export function DreamboxPortal({ view }: { view: View }) {
   const [menuOpen,setMenuOpen] = useState(false);
   const [search,setSearch] = useState("");
   const [genre,setGenre] = useState("All");
-  const [saved,setSaved] = useState<string[]>([]);
+  const [saved,setSaved] = useState<string[]>([]);\n  const [savedReady,setSavedReady] = useState(false);
   const [active,setActive] = useState<Title|null>(null);
   const [toast,setToast] = useState("");
   const [profileName,setProfileName] = useState("My Profile");
@@ -90,7 +90,7 @@ export function DreamboxPortal({ view }: { view: View }) {
       </div>
       <footer className="db-footer"><span>© 2026 Dreambox</span><span>Stories worth staying for.</span><span>Preview build · No licensed playback</span></footer>
     </section>
-    {active&&<div className="db-modal-backdrop" onClick={()=>setActive(null)}><section className="db-detail-modal" role="dialog" aria-modal="true" aria-labelledby="db-detail-title" onClick={e=>e.stopPropagation()} style={{backgroundImage:`linear-gradient(0deg,#111722 0%,#111722ee 43%,#11172210 100%),url("${active.image}")`}}><button className="db-modal-close" onClick={()=>setActive(null)} aria-label="Close"><X/></button><span className="db-preview-pill">DEMO CATALOGUE · NOT PLAYABLE</span><span className="db-eyebrow">{active.genre} · {active.year}</span><h2 id="db-detail-title">{active.title}</h2><p>{active.summary}</p><div className="db-hero-buttons"><button className="db-primary" disabled><Play size={16}/> Playback unavailable</button><button className="db-secondary" onClick={()=>toggleSaved(active.id)}>{saved.includes(active.id)?<Check size={16}/>:<Plus size={16}/>} Watchlist</button></div><div className="db-detail-note"><LockKeyhole size={15}/> Playback will be enabled only after title rights, territory, plan entitlement and approved video delivery are verified.</div></section></div>}
+    {active&&<div className="db-modal-backdrop" onClick={()=>setActive(null)}><section className="db-detail-modal" role="dialog" aria-modal="true" aria-labelledby="db-detail-title" onClick={e=>e.stopPropagation()} style={{backgroundImage:`linear-gradient(0deg,#111722 0%,#111722ee 43%,#11172210 100%),url("${active.image}")`}}><button className="db-modal-close" onClick={()=>setActive(null)} aria-label="Close"><X/></button><span className="db-preview-pill">DEMO CATALOGUE · NOT PLAYABLE</span><span className="db-eyebrow">{active.genre} · {active.year}</span><h2 id="db-detail-title">{active.title}</h2><p>{active.summary}</p><div className="db-hero-buttons"><Link className="db-secondary" href={`/player/${active.id}`}><Play size={16}/> Open player preview</Link><button className="db-secondary" onClick={()=>toggleSaved(active.id)}>{saved.includes(active.id)?<Check size={16}/>:<Plus size={16}/>} Watchlist</button></div><div className="db-detail-note"><LockKeyhole size={15}/> Playback will be enabled only after title rights, territory, plan entitlement and approved video delivery are verified.</div></section></div>}
     {toast&&<div className="db-toast" role="status">{toast}<button onClick={()=>setToast("")} aria-label="Dismiss"><X size={14}/></button></div>}
   </main>;
 }
