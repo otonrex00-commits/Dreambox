@@ -97,7 +97,7 @@ export default function HomePage() {
         </nav>
         <div className="top-actions">
           <button className="icon-button search-trigger" aria-label="Search titles" onClick={() => setSearchOpen(!searchOpen)}><Search size={19} /></button>
-          <button className="profile-button" aria-label="Profile"><UserRound size={17} /></button>
+          <a className="profile-button" href="/account" aria-label="Account"><UserRound size={17} /></a>
           <button className="premium-button" onClick={() => setShowPlans(true)}><Crown size={15} /> Go Premium</button>
         </div>
       </header>
@@ -127,7 +127,7 @@ export default function HomePage() {
         <div className="genre-row" role="group" aria-label="Filter by genre">
           {genres.map((genre) => <button key={genre} className={activeGenre === genre ? "genre-chip selected" : "genre-chip"} onClick={() => setActiveGenre(genre)}>{genre}</button>)}
         </div>
-        {activeNav === "Watchlist" && saved.length === 0 ? (
+        {activeNav === "Downloads" ? (\n          <div className="empty-state"><Download size={28} /><h3>Your downloads will appear here</h3><p>Offline viewing will be enabled only for titles whose distribution rights allow downloads.</p><button className="secondary-button" onClick={() => setActiveNav("Explore")}>Explore titles</button></div>\n        ) : activeNav === "Watchlist" && saved.length === 0 ? (
           <div className="empty-state"><Bookmark size={28} /><h3>Your watchlist is waiting</h3><p>Save titles you want to come back to.</p><button className="secondary-button" onClick={() => setActiveNav("Explore")}>Discover titles</button></div>
         ) : (
           <div className="poster-grid">
