@@ -1,21 +1,84 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import { ArrowLeft, Eye, EyeOff, Film, LockKeyhole, Mail, UserRound, CheckCircle2 } from "lucide-react";
+import { createClient } from "@/lib/supabase/client";
 
 type Mode = "signin" | "signup";
 
 export default function AccountPage() {
+  const router = useRouter();
+  const searchParams = useSearchParams();
   const [mode, setMode] = useState<Mode>("signin");
   const [showPassword, setShowPassword] = useState(false);
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [notice, setNotice] = useState("");
+  const [notice, setNotice] = useState(searchParams.get("error") ? "Your verification link could not be completed. Request a new one or sign in again." : "");
+  const [busy, setBusy] = useState(false);
 
-  function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    setNotice("Account services are not connected yet. Your details have not been sent or saved.");
+    setNotice("");
+    setBusy(true);
+
+    try {
+      const supabase = createClient();
+
+      if (mode === "signup") {
+        const { data, error } = await supabase.auth.signUp({
+          email: email.trim().toLowerCase(),
+          password,
+          options: {
+            data: { display_name: name.trim() },
+            emailRedirectTo: `${window.location.origin}/auth/callback`,
+          },
+        });
+
+        if (error) throw error;
+        if (data.session) {
+          router.replace("/");
+          router.refresh();
+        } else {
+          setNotice("Account created. Check your email for the verification link before signing in.");
+        }
+      } else {
+        const { error } = await supabase.auth.signInWithPassword({
+          email: email.trim().toLowerCase(),
+          password,
+        });
+        if (error) throw error;
+        router.replace("/");
+        router.refresh();
+      }
+    } catch (error) {
+      const message = error instanceof Error ? error.message : "Authentication could not be completed. Try again.";
+      setNotice(message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function handlePasswordReset() {
+    if (!email.trim()) {
+      setNotice("Enter your email address first so we can send a password reset link.");
+      return;
+    }
+    setBusy(true);
+    setNotice("");
+    try {
+      const supabase = createClient();
+      const { error } = await supabase.auth.resetPasswordForEmail(email.trim().toLowerCase(), {
+        redirectTo: `${window.location.origin}/auth/callback?next=/account`,
+      });
+      if (error) throw error;
+      setNotice("If an account exists for that email, a password reset link has been sent.");
+    } catch (error) {
+      setNotice(error instanceof Error ? error.message : "Password reset could not be requested.");
+    } finally {
+      setBusy(false);
+    }
   }
 
   return (
@@ -60,13 +123,13 @@ export default function AccountPage() {
             {mode === "signup" && <label className="account-field"><span>Full name</span><div className="field-control"><UserRound size={17} /><input autoComplete="name" value={name} onChange={(event) => setName(event.target.value)} placeholder="Your name" required /></div></label>}
             <label className="account-field"><span>Email address</span><div className="field-control"><Mail size={17} /><input type="email" autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} placeholder="you@example.com" required /></div></label>
             <label className="account-field"><span>Password</span><div className="field-control"><LockKeyhole size={17} /><input type={showPassword ? "text" : "password"} autoComplete={mode === "signin" ? "current-password" : "new-password"} value={password} onChange={(event) => setPassword(event.target.value)} placeholder={mode === "signin" ? "Enter your password" : "Create a password"} minLength={8} required /><button className="password-toggle" type="button" onClick={() => setShowPassword(!showPassword)} aria-label={showPassword ? "Hide password" : "Show password"}>{showPassword ? <EyeOff size={17} /> : <Eye size={17} />}</button></div>{mode === "signup" && <small>Use at least 8 characters.</small>}</label>
-            {mode === "signin" && <button className="forgot-link" type="button" onClick={() => setNotice("Password recovery will be available when Dreambox account services are connected.")}>Forgot password?</button>}
-            <button className="account-submit" type="submit">{mode === "signin" ? "Sign in" : "Create account"}</button>
+            {mode === "signin" && <button className="forgot-link" type="button" onClick={handlePasswordReset} disabled={busy}>Forgot password?</button>}
+            <button className="account-submit" type="submit" disabled={busy}>{busy ? "Please wait…" : mode === "signin" ? "Sign in" : "Create account"}</button>
           </form>
 
           {notice && <p className="account-notice" role="status">{notice}</p>}
-          <p className="account-legal">By continuing, you agree to Dreambox's Terms of Service and Privacy Policy. These documents will be published before account registration is enabled.</p>
-          <div className="account-security"><LockKeyhole size={14} /> Account security will be handled by Dreambox's secured authentication service.</div>
+          <p className="account-legal">By continuing, you agree to Dreambox's Terms of Service and Privacy Policy. These documents will be published before public launch.</p>
+          <div className="account-security"><LockKeyhole size={14} /> Authentication and session security are managed by Supabase Auth.</div>
         </section>
       </div>
       <footer className="account-footer"><span>© 2026 Dreambox</span><span>Stories worth staying for.</span></footer>
