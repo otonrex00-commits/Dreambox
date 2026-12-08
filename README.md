@@ -68,3 +68,23 @@ Only then should the backend issue a short-lived playback authorization.
 ## Project status
 
 This repository contains the initial product foundation. Production authentication, payment processing, video delivery, licensed catalogue content, and deployment still need to be connected and tested.
+
+
+## Current implementation status
+
+The web preview now uses a shared Dreambox application shell with routes for:
+- Home and discovery
+- Explore and genre filters
+- Watchlist
+- Downloads
+- Account access
+- Profile
+- Membership plans
+- Parental controls
+- Dreambox Studio admin interface preview
+- Protected player preview
+- Loading, not-found and error recovery states
+
+The UI currently uses clearly labelled demo catalogue entries and local preview interactions. It is not yet a production streaming service. Authentication, persistent database storage, payment processing, advertising, recommendation services, licensed media delivery, DRM, offline playback and server-side admin authorization still require their dedicated services and verification.
+
+See [Complete Product Specification](docs/COMPLETE_PRODUCT_SPEC.md) and [Backend Data Model](docs/DATA_MODEL.md).
